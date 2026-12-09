@@ -1,3 +1,4 @@
+# Objetos y binarios existentes
 *.o
 mangOS
 mangOS.exe
@@ -9,5 +10,28 @@ cliente_juego
 cliente_juego.exe
 SRC/juego/Classes/GameState
 SRC/juego/Classes/GameState.exe
+
+# Nuevos binarios de la Entrega 4
+buscador
+buscador.exe
+cache
+cache.exe
+motor_busqueda
+motor_busqueda.exe
+coordinador
+coordinador.exe
+
+# Archivos temporales de IPC (si se crean FIFOs/sockets locales)
+*.fifo
+*.pipe
+*.sock
+
+# Entorno virtual y caché de Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Configuración local y editor
 .env
 .vscode/
