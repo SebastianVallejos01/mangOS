@@ -463,7 +463,7 @@ bool leePerfilesTxt(const std::string& rutaFile, ProfileList& ListaPerfiles) {
                         if (!permToken.empty()) {
                             try {
                                 int permiso = stoi(permToken);
-                                if (permiso >= 0 && permiso <= 8) {
+                                if (permiso >= 0 && permiso <= 11) {
                                     if (loadStruct.cantPermisos < 16) {
                                         loadStruct.permisos[loadStruct.cantPermisos++] = permiso;
                                     }
@@ -508,15 +508,15 @@ void autoCrearPerfilesBase(const std::string& rutaFile, ProfileList& ListaPerfil
         if (p.name == "ADMIN") {
             adminExiste = true;
             // Si alguien alteró el TXT, lo corregimos
-            if (p.permisosMenu != std::vector<int>{0, 1, 2, 3, 4, 5, 6, 7, 8}) {
-                p.permisosMenu = {0, 1, 2, 3, 4, 5, 6, 7, 8};
+            if (p.permisosMenu != std::vector<int>{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11}) {
+                p.permisosMenu = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11};
                 requiereGuardar = true;
             }
         }
         if (p.name == "GENERAL") {
             generalExiste = true;
-            if (p.permisosMenu != std::vector<int>{0, 2, 3, 4, 5, 6, 7, 8}) {
-                p.permisosMenu = {0, 2, 3, 4, 5, 6, 7, 8};
+            if (p.permisosMenu != std::vector<int>{0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11}) {
+                p.permisosMenu = {0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11};
                 requiereGuardar = true;
             }
         }
@@ -526,7 +526,7 @@ void autoCrearPerfilesBase(const std::string& rutaFile, ProfileList& ListaPerfil
     if (!adminExiste) {
         Profile pAdmin;
         pAdmin.name = "ADMIN";
-        pAdmin.permisosMenu = {0, 1, 2, 3, 4, 5, 6, 7, 8}; 
+        pAdmin.permisosMenu = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11}; 
         ListaPerfiles.profiles.push_back(pAdmin);
         requiereGuardar = true;
         std::cout << "Aviso del Sistema: Perfil 'ADMIN' restaurado por defecto.\n";
@@ -536,7 +536,7 @@ void autoCrearPerfilesBase(const std::string& rutaFile, ProfileList& ListaPerfil
     if (!generalExiste) {
         Profile pGeneral;
         pGeneral.name = "GENERAL";
-        pGeneral.permisosMenu = {0, 2, 3, 4, 5, 6, 7, 8}; 
+        pGeneral.permisosMenu = {0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11}; 
         ListaPerfiles.profiles.push_back(pGeneral);
         requiereGuardar = true;
         std::cout << "Aviso del Sistema: Perfil 'GENERAL' restaurado por defecto.\n";
@@ -621,7 +621,7 @@ bool creaPerfil(const std::string& rutaFile, ProfileList& ListaPerfiles){
 
         //Permisos
         std::cout << "\nIngrese los permisos que desea darle al perfil:\n";
-        std::cout << "Se aceptan permisos del 1 al 8 para opciones futuras || (Ingrese '0' para terminar)\n";
+        std::cout << "Se aceptan permisos del 1 al 11 para opciones futuras || (Ingrese '0' para terminar)\n";
         int permiso;
         do 
         {
@@ -638,7 +638,7 @@ bool creaPerfil(const std::string& rutaFile, ProfileList& ListaPerfiles){
             }
     
             // Validación de permisos
-            if (permiso >= 1 && permiso <= 8) 
+            if (permiso >= 1 && permiso <= 11) 
             {
                 bool existe = false;
                 for (int valor : newProfile.permisosMenu){

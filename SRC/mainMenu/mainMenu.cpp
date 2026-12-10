@@ -19,6 +19,9 @@ void mainMenu(const User& loggedUser, const Profile& loggedProfile, const std::s
         std::cout << "6. Conteo sobre texto" << std::endl;
         std::cout << "7. Conteo sobre archivo" << std::endl;
         std::cout << "8. Crear índice invertido de libros" << std::endl;
+        std::cout << "9. Buscador SistOpe" << std::endl;
+        std::cout << "10. Análisis de rendimiento del índice invertido" << std::endl;
+        std::cout << "11. Estadísticas del juego multijudador" << std::endl;
         std::cout << "0. Salir" << std::endl;
         std::cout << "========================================" << std::endl;
         std::cout << "Seleccione una opción: ";
@@ -69,10 +72,29 @@ void mainMenu(const User& loggedUser, const Profile& loggedProfile, const std::s
                     submenuIndex();
                     break;
 
+                case 9:
+                    std::cout << "\nLa opción 9 aún no está implementada." << std::endl;
+                    break;
+
+                case 10:{
+                    fs::path rutaEnv = getEnvFile(fs::current_path(), ".env");
+                    auto pathCoord = getEnvVar(rutaEnv, "PATH_ANALISIS_RENDIMIENTO");
+                    if (!pathCoord || !fs::exists(pathCoord.value())) {
+                        std::cerr << "Error: No se encontró el ejecutable del coordinador en PATH_ANALISIS_RENDIMIENTO.\n";
+                        break;
+                    }
+                    std::string cmd = "\"" + pathCoord.value() + "\"";
+                    std::system(cmd.c_str());
+                    break;
+                }
+                case 11:
+                    std::cout << "\nLa opción 11 aún no está implementada." << std::endl;
+                    break;
+
                 case 0:
                     std::cout << "\nSaliendo del menú principal..." << std::endl;
                     break;
-
+                
                 default:
                     std::cout << "\nOpción no válida. Intente nuevamente." << std::endl;
                     break;
