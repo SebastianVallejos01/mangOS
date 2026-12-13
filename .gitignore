@@ -12,14 +12,17 @@ SRC/juego/Classes/GameState
 SRC/juego/Classes/GameState.exe
 
 # Nuevos binarios de la Entrega 4
-buscador
-buscador.exe
-cache
-cache.exe
-motor_busqueda
-motor_busqueda.exe
-coordinador
-coordinador.exe
+/buscador
+/buscador.exe
+/cache
+/cache.exe
+/motor_busqueda
+/motor_busqueda.exe
+/coordinador
+/coordinador.exe
+
+# Resultados generados
+resultados/
 
 # Archivos temporales de IPC (si se crean FIFOs/sockets locales)
 *.fifo

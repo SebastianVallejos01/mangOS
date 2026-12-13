@@ -72,18 +72,96 @@ void mainMenu(const User& loggedUser, const Profile& loggedProfile, const std::s
                     submenuIndex();
                     break;
 
-                case 9:
-                    std::cout << "\nLa opción 9 aún no está implementada." << std::endl;
+                case 9: {
+                    fs::path rutaEnv = getEnvFile(fs::current_path(), ".env");
+                    if (rutaEnv.empty() || !fs::exists(rutaEnv)) {
+                        std::cerr << "Error: No se encontró el archivo .env.\n";
+                        break;
+                    }
+
+                    auto vIndice = getEnvVar(rutaEnv, "INDEX_LIBROS");
+                    if (!vIndice) vIndice = getEnvVar(rutaEnv, "PATH_INDICE_INVERTIDO");
+                    auto vMapa = getEnvVar(rutaEnv, "ID_LIBROS");
+                    if (!vMapa) vMapa = getEnvVar(rutaEnv, "PATH_MAPA_LIBROS");
+                    auto vBuscador = getEnvVar(rutaEnv, "PATH_BUSCADOR");
+                    auto vCache = getEnvVar(rutaEnv, "PATH_CACHE");
+                    auto vMotor = getEnvVar(rutaEnv, "PATH_MOTOR_BUSQUEDA");
+                    auto vCacheSize = getEnvVar(rutaEnv, "CACHE_SIZE");
+                    auto vTopk = getEnvVar(rutaEnv, "TOPK");
+
+                    if (!vIndice || !vMapa || !vBuscador || !vCache || !vMotor || !vCacheSize || !vTopk) {
+                        std::cerr << "Error: Faltan variables de entorno requeridas para el Buscador SistOpe.\n";
+                        break;
+                    }
+
+                    try {
+                        long long cs = std::stoll(vCacheSize.value());
+                        long long tk = std::stoll(vTopk.value());
+                        if (cs <= 0 || tk <= 0) {
+                            std::cerr << "Error: CACHE_SIZE y TOPK deben ser enteros positivos.\n";
+                            break;
+                        }
+                    } catch (...) {
+                        std::cerr << "Error: CACHE_SIZE o TOPK no tienen un formato numérico válido.\n";
+                        break;
+                    }
+
+                    // Validar existencia, lectura y contenido de indice_invertido.idx e id_libros.txt
+                    std::ifstream fIndice(vIndice.value());
+                    if (!fs::exists(vIndice.value()) || !fIndice.is_open() || fs::file_size(vIndice.value()) == 0) {
+                        std::cerr << "Error: El archivo de índice invertido '" << vIndice.value()
+                                  << "' no existe, no se puede leer o está vacío. Ejecute primero la opción 8.\n";
+                        break;
+                    }
+
+                    std::ifstream fMapa(vMapa.value());
+                    if (!fs::exists(vMapa.value()) || !fMapa.is_open() || fs::file_size(vMapa.value()) == 0) {
+                        std::cerr << "Error: El archivo mapa de libros '" << vMapa.value()
+                                  << "' no existe, no se puede leer o está vacío. Ejecute primero la opción 8.\n";
+                        break;
+                    }
+
+                    auto resolverBin = [](const std::string& p) -> std::string {
+#ifdef _WIN32
+                        if (fs::exists(p)) return p;
+                        if (fs::exists(p + ".exe")) return p + ".exe";
+#endif
+                        return p;
+                    };
+
+                    std::string binBuscador = resolverBin(vBuscador.value());
+                    std::string binCache = resolverBin(vCache.value());
+                    std::string binMotor = resolverBin(vMotor.value());
+
+                    if (!fs::exists(binBuscador) || !fs::exists(binCache) || !fs::exists(binMotor)) {
+                        std::cerr << "Error: Faltan ejecutables del buscador ("
+                                  << binBuscador << ", " << binCache << ", " << binMotor << "). Compile con make.\n";
+                        break;
+                    }
+
+                    std::string cmd = "\"" + fs::path(binBuscador).make_preferred().string() + "\"";
+                    std::system(cmd.c_str());
                     break;
+                }
 
                 case 10:{
                     fs::path rutaEnv = getEnvFile(fs::current_path(), ".env");
                     auto pathCoord = getEnvVar(rutaEnv, "PATH_ANALISIS_RENDIMIENTO");
-                    if (!pathCoord || !fs::exists(pathCoord.value())) {
-                        std::cerr << "Error: No se encontró el ejecutable del coordinador en PATH_ANALISIS_RENDIMIENTO.\n";
+                    if (!pathCoord) {
+                        std::cerr << "Error: No se encontró PATH_ANALISIS_RENDIMIENTO en .env.\n";
                         break;
                     }
-                    std::string cmd = "\"" + pathCoord.value() + "\"";
+                    std::string binCoord = pathCoord.value();
+#ifdef _WIN32
+                    if (!fs::exists(binCoord) && fs::exists(binCoord + ".exe")) {
+                        binCoord += ".exe";
+                    }
+#endif
+                    if (!fs::exists(binCoord)) {
+                        std::cerr << "Error: No se encontró el ejecutable del coordinador en PATH_ANALISIS_RENDIMIENTO (" << binCoord << ").\n";
+                        break;
+                    }
+                    std::string cmd = "\"" + fs::path(binCoord).make_preferred().string() + "\"";
                     std::system(cmd.c_str());
                     break;
                 }
