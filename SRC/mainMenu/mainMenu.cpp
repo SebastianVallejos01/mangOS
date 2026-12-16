@@ -165,9 +165,50 @@ void mainMenu(const User& loggedUser, const Profile& loggedProfile, const std::s
                     std::system(cmd.c_str());
                     break;
                 }
-                case 11:
-                    std::cout << "\nLa opción 11 aún no está implementada." << std::endl;
+                case 11: {
+                    fs::path rutaEnv = getEnvFile(fs::current_path(), ".env");
+                    if (rutaEnv.empty() || !fs::exists(rutaEnv)) {
+                        std::cerr << "Error: No se encontró el archivo .env.\n";
+                        break;
+                    }
+
+                    auto pathScript = getEnvVar(rutaEnv, "PATH_PYTHON_ESTADISTICAS");
+                    if (!pathScript || pathScript->empty()) {
+                        std::cerr << "Error: No se encontró PATH_PYTHON_ESTADISTICAS en .env.\n";
+                        break;
+                    }
+
+                    auto pathLog = getEnvVar(rutaEnv, "PATH_LOG_JUEGO");
+                    if (!pathLog) pathLog = getEnvVar(rutaEnv, "LOG_FILE");
+                    if (!pathLog || !fs::exists(pathLog.value())) {
+                        std::cerr << "Error: No se encontró el archivo de log del juego en .env.\n";
+                        break;
+                    }
+
+                    fs::path scriptPy(pathScript.value());
+                    if (!fs::exists(scriptPy)) {
+                        std::cerr << "Error: No se encontró el script Python en (" << scriptPy.string() << ").\n";
+                        break;
+                    }
+
+                    std::string pyBin = "python3";
+#ifdef _WIN32
+                    if (fs::exists("venv/Scripts/python.exe")) pyBin = "\"venv/Scripts/python.exe\"";
+                    else if (fs::exists(".venv/Scripts/python.exe")) pyBin = "\".venv/Scripts/python.exe\"";
+                    else pyBin = "python";
+#else
+                    if (fs::exists("venv/bin/python3")) pyBin = "./venv/bin/python3";
+                    else if (fs::exists(".venv/bin/python3")) pyBin = "./.venv/bin/python3";
+#endif
+
+                    std::cout << "\nEjecutando análisis estadístico del juego...\n";
+                    std::string cmd = pyBin + " \"" + scriptPy.make_preferred().string() + "\"";
+                    int status = std::system(cmd.c_str());
+                    if (status != 0) {
+                        std::cerr << "Aviso: El script de estadísticas finalizó con código de error (" << status << ").\n";
+                    }
                     break;
+                }
 
                 case 0:
                     std::cout << "\nSaliendo del menú principal..." << std::endl;
