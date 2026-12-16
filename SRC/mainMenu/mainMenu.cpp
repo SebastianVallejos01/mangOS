@@ -19,6 +19,7 @@ void mainMenu(const User& loggedUser, const Profile& loggedProfile, const std::s
         std::cout << "6. Conteo sobre texto" << std::endl;
         std::cout << "7. Conteo sobre archivo" << std::endl;
         std::cout << "8. Crear índice invertido de libros" << std::endl;
+        std::cout << "9. Estadísticas del juego multiplayer" << std::endl;
         std::cout << "0. Salir" << std::endl;
         std::cout << "========================================" << std::endl;
         std::cout << "Seleccione una opción: ";
@@ -67,6 +68,10 @@ void mainMenu(const User& loggedUser, const Profile& loggedProfile, const std::s
 
                 case 8:
                     submenuIndex();
+                    break;
+
+                case 9:
+                    
                     break;
 
                 case 0:

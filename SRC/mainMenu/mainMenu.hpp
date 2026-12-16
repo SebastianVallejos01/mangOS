@@ -1,4 +1,8 @@
 #pragma once
+
+#include <limits>
+#include <cstdlib>
+
 #include "../userManager/userManager.hpp"
 #include "../mates/mates.hpp"
 #include "../texto/texto.hpp"
